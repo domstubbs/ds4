@@ -73919,6 +73919,8 @@ static void mistral5_vision_weights_bind(ds4_mistral5_vision_weights *vw, const 
     vw->proj0_b       = model_find_tensor(vm, "v.proj.0.bias");
     vw->proj2_w       = required_tensor(vm, "v.proj.2.weight");
     vw->proj2_b       = model_find_tensor(vm, "v.proj.2.bias");
+    tensor_expect_layout(vw->proj0_w, vw->proj0_w->type, 2, vw->dim, vw->proj_dim, 0);
+    tensor_expect_layout(vw->proj2_w, vw->proj2_w->type, 2, vw->proj_dim, vw->proj_dim, 0);
 
     char name[96];
     for (uint32_t il = 0; il < vw->n_layers; il++) {
@@ -73995,7 +73997,7 @@ static bool m5_vis_use_metal(const ds4_engine *e) {
     const ds4_mistral5_vision_weights *w = &e->mistral5_vision_weights;
     if (w->head_dim != 128u || w->spatial_merge_size != 2u ||
         w->patch_size != 14u || w->dim != 2048u || w->ff_dim != 6144u ||
-        w->proj_dim != 3072u || w->proj0_b || w->proj2_b ||
+        (w->proj_dim != 3072u && w->proj_dim != 5632u) || w->proj0_b || w->proj2_b ||
         w->patch_conv->type != DS4_TENSOR_F32 ||
         w->patch_merger->type != DS4_TENSOR_BF16 ||
         w->proj0_w->type != DS4_TENSOR_BF16 || w->proj2_w->type != DS4_TENSOR_BF16 ||
@@ -74072,6 +74074,7 @@ static bool m5_vis_metal_encode(const ds4_model *vm, const ds4_mistral5_vision_w
              ds4_gpu_add_tensor(h, h, v, n * D);
     }
     if (ok && w->pre_proj_norm) ok = M5_VIS_NORM(h, w->pre_proj_norm, h);
+    /* Each merged row reuses 4 * D floats in h and tmp, enough for both Nano and Flash. */
     ok = ok && ds4_gpu_m5_vis_merge(tmp, h, width, height, D) &&
          M5_VIS_MM(h, w->patch_merger, tmp, 4u * D, D, m) &&
          M5_VIS_MM(tmp, w->proj0_w, h, D, E, m) &&
