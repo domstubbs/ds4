@@ -93,7 +93,7 @@ help:
 	@echo "  make test-metal-qwen4-hc  Compare HC-down prefill tiles on Metal"
 	@echo "  make check-metal-qwen4-hc  Compile HC-down tests without GPU dispatch"
 	@echo "  make test-qwen4-q2       Check exact low-bit decode and prefill tile parity"
-	@echo "  make test-mistral5-vision  Compare Nano BF16 vision on CPU and Metal (set DS4_MISTRAL5_VISION)"
+	@echo "  make test-mistral5-vision  Compare Nano or Flash BF16 vision on CPU and Metal (set DS4_MISTRAL5_VISION)"
 	@echo "  make test-qwen4-vision  Compare Qwen3.8 or Qwen4 vision with HF (set DS4_QWEN4_SNAPSHOT, DS4_QWEN4_MMPROJ, DS4_QWEN4_IMAGE)"
 	@echo "  make dspark-verify-depth  Run DSpark speculative verification smoke if support GGUF is present"
 	@echo "  make mtp-verify-depth  Run legacy MTP speculative verification smoke if MTP GGUF is present"
@@ -1029,7 +1029,7 @@ endif
 ifeq ($(UNAME_S),Darwin)
 .PHONY: test-mistral5-vision
 test-mistral5-vision: tests/test_mistral5_vision
-	@test -n "$(DS4_MISTRAL5_VISION)" || { echo "set DS4_MISTRAL5_VISION to the Nano BF16 vision GGUF"; exit 1; }
+	@test -n "$(DS4_MISTRAL5_VISION)" || { echo "set DS4_MISTRAL5_VISION to a Nano or Flash BF16 vision GGUF"; exit 1; }
 	./tests/test_mistral5_vision "$(DS4_MISTRAL5_VISION)"
 
 tests/test_mistral5_vision.o: tests/test_mistral5_vision.c ds4.c ds4.h ds4_gpu.h ds4_image.h

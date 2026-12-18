@@ -78,7 +78,10 @@ int main(int argc, char **argv) {
             vm->map, vm->size, vm->tensor_data_pos, vm->size - vm->tensor_data_pos, vm->max_tensor_bytes);
     e->backend = DS4_BACKEND_METAL;
     bool ok = e->vision_map_ready && m5_vis_use_metal(e);
-    if (!ok) fprintf(stderr, "Metal and the Nano BF16 vision GGUF are required\n");
+    if (!ok) fprintf(stderr, "Metal and a Nano or Flash BF16 vision GGUF are required\n");
+    if (ok) printf("Mistral 5 vision: %u layers, projection %u -> %u\n",
+                   e->mistral5_vision_weights.n_layers, e->mistral5_vision_weights.dim,
+                   e->mistral5_vision_weights.proj_dim);
     if (ok && argc == 2) {
         ok = compare(e, 28, 28) && compare(e, 83, 57) && compare(e, 140, 112);
     } else if (ok) {
